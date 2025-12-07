@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>何志鹏 | 个人简历</title>
+    <style>
+        :root {
+            --bg-color: #050505;
+            --card-bg: rgba(20, 20, 20, 0.6);
+            --text-primary: #ffffff;
+            --text-secondary: #aaaaaa;
+            --accent-gold: #D4AF37;
+            --accent-glow: rgba(212, 175, 55, 0.5);
+            --border-radius: 16px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", Arial, sans-serif;
+            line-height: 1.6;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* 动态背景画布 */
+        #canvas-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background: radial-gradient(circle at center, #1a1a1a 0%, #000000 100%);
+        }
+
+        .container {
+            max-width: 650px;
+            margin: 0 auto;
+            padding: 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* 头部设计 */
+        header {
+            text-align: center;
+            padding: 60px 0 30px;
+            animation: slideDown 1s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+
+        .avatar-wrapper {
+            position: relative;
+            width: 130px;
+            height: 130px;
+            margin: 0 auto 25px;
+        }
+
+        /* 炫酷的旋转光环 */
+        .avatar-ring {
+            position: absolute;
+            top: -5px; left: -5px; right: -5px; bottom: -5px;
+            border-radius: 50%;
+            border: 2px solid transparent;
+            border-top-color: var(--accent-gold);
+            border-bottom-color: var(--accent-gold);
+            animation: spin 6s linear infinite;
+            box-shadow: 0 0 15px var(--accent-glow);
+        }
+
+        .avatar {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid rgba(255,255,255,0.1);
+            position: relative;
+            z-index: 2;
+        }
+
+        h1 {
+            font-size: 28px;
+            font-weight: 800;
+            margin-bottom: 8px;
+            background: linear-gradient(to right, #fff, #D4AF37, #fff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-size: 200% auto;
+            animation: shine 4s linear infinite;
+        }
+
+        .title {
+            color: var(--accent-gold);
+            font-size: 14px;
+            font-weight: 600;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-bottom: 20px;
+            text-shadow: 0 0 10px rgba(212, 175, 55, 0.3);
+        }
+
+        /* 标签组 */
+        .tags {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 30px;
+        }
+
+        .tag {
+            background: rgba(255, 255, 255, 0.05);
+            color: #ddd;
+            padding: 6px 16px;
+            border-radius: 30px;
+            font-size: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(5px);
+            transition: all 0.3s ease;
+        }
+
+        .tag:hover {
+            border-color: var(--accent-gold);
+            color: var(--accent-gold);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(212, 175, 55, 0.2);
+        }
+
+        /* 高级玻璃卡片 */
+        .card {
+            background: var(--card-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-radius: var(--border-radius);
+            padding: 30px;
+            margin-bottom: 25px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+            transform: translateY(30px);
+            opacity: 0;
+            animation: floatUp 0.8s forwards;
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.3s ease;
+        }
+
+        .card:active {
+            transform: scale(0.98);
+        }
+
+        /* 卡片流光效果 */
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: -100%;
+            width: 100%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.05), transparent);
+            transition: 0.5s;
+        }
+        .card:hover::before {
+            left: 100%;
+        }
+
+        .card:nth-child(2) { animation-delay: 0.2s; }
+        .card:nth-child(3) { animation-delay: 0.4s; }
+        .card:nth-child(4) { animation-delay: 0.6s; }
+        .card:nth-child(5) { animation-delay: 0.8s; }
+
+        h2 {
+            font-size: 18px;
+            color: #fff;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+        }
+
+        h2::before {
+            content: '';
+            width: 4px;
+            height: 18px;
+            background: var(--accent-gold);
+            margin-right: 12px;
+            border-radius: 2px;
+            box-shadow: 0 0 10px var(--accent-gold);
+        }
+
+        /* 内容样式 */
+        .highlight-box {
+            background: rgba(212, 175, 55, 0.1);
+            border-left: 2px solid var(--accent-gold);
+            padding: 15px;
+            border-radius: 0 8px 8px 0;
+            color: #eee;
+            font-size: 14px;
+            line-height: 1.8;
+        }
+
+        /* 能力网格 */
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        .grid-item {
+            background: rgba(255,255,255,0.03);
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+        .grid-title {
+            color: var(--accent-gold);
+            font-size: 13px;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+        .grid-desc {
+            font-size: 11px;
+            color: #aaa;
+        }
+
+        /* 时间轴 */
+        .timeline-item {
+            position: relative;
+            padding-left: 25px;
+            margin-bottom: 30px;
+        }
+        .timeline-item:last-child { margin-bottom: 0; }
+
+        .timeline-line {
+            position: absolute;
+            left: 0;
+            top: 5px;
+            bottom: -35px;
+            width: 2px;
+            background: rgba(255,255,255,0.1);
+        }
+        .timeline-item:last-child .timeline-line { display: none; }
+
+        .timeline-dot {
+            position: absolute;
+            left: -4px;
+            top: 5px;
+            width: 10px;
+            height: 10px;
+            background: var(--bg-color);
+            border: 2px solid var(--accent-gold);
+            border-radius: 50%;
+            box-shadow: 0 0 8px var(--accent-glow);
+        }
+
+        .role-title { font-size: 16px; font-weight: 600; color: #fff; }
+        .company-name { font-size: 13px; color: var(--accent-gold); margin: 4px 0 8px; }
+        .job-desc li { 
+            font-size: 13px; 
+            color: #bbb; 
+            margin-bottom: 6px; 
+            list-style: none;
+            position: relative;
+            padding-left: 15px;
+        }
+        .job-desc li::before {
+            content: '›';
+            position: absolute;
+            left: 0;
+            color: var(--accent-gold);
+            font-weight: bold;
+        }
+
+        /* 底部 */
+        footer {
+            text-align: center;
+            padding: 40px 0;
+            opacity: 0;
+            animation: fadeIn 2s forwards 1.5s;
+        }
+        .vision-en {
+            font-size: 10px;
+            letter-spacing: 4px;
+            color: rgba(255,255,255,0.3);
+            margin-bottom: 5px;
+        }
+
+        /* 关键帧动画 */
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+        @keyframes shine { to { background-position: 200% center; } }
+        @keyframes slideDown { from { opacity: 0; transform: translateY(-50px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes floatUp { to { opacity: 1; transform: translateY(0); } }
+        @keyframes fadeIn { to { opacity: 1; } }
+
+    </style>
+</head>
+<body>
+
+    <canvas id="canvas-bg"></canvas>
+
+    <div class="container">
+        <header>
+            <div class="avatar-wrapper">
+                <div class="avatar-ring"></div>
+                <img src="IMG_4633.JPG" alt="He Zhipeng" class="avatar">
+            </div>
+            <h1>何志鹏</h1>
+            <div class="title">CO-FOUNDER & CMO | MICROROCK</div>
+            <div class="tags">
+                <span class="tag">金融逻辑</span>
+                <span class="tag">材料创业</span>
+                <span class="tag">AI 赋能</span>
+            </div>
+        </header>
+
+        <div class="card">
+            <h2>核心价值</h2>
+            <div class="highlight-box">
+                "10年银行金融背景 × 实体材料创业经验。<br>
+                擅长将复杂的工匠经验转化为标准化SOP，用 AI 工具构建高产能市场团队，致力于打造微岩石行业的品牌差异化。"
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>能力矩阵</h2>
+            <div class="grid">
+                <div class="grid-item">
+                    <div class="grid-title">品牌定位</div>
+                    <div class="grid-desc">卖点提炼 / 价格策略 / 全渠道内容体系</div>
+                </div>
+                <div class="grid-item">
+                    <div class="grid-title">市场拓展</div>
+                    <div class="grid-desc">全国布局 / 新加坡&泰国海外渠道开发</div>
+                </div>
+                <div class="grid-item">
+                    <div class="grid-title">流程标准化</div>
+                    <div class="grid-desc">将“师傅经验”工具化 / 降低对人的依赖</div>
+                </div>
+                <div class="grid-item">
+                    <div class="grid-title">AI 效率革命</div>
+                    <div class="grid-desc">文案生成 / 流程设计 / 智能计算工具</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>职业轨迹</h2>
+
+            <div class="timeline-item">
+                <div class="timeline-line"></div>
+                <div class="timeline-dot"></div>
+                <div class="role-title">联合创始人 & 市场总监</div>
+                <div class="company-name">2022.05 - 至今 | 广州磐艺装饰 (Natural Surface)</div>
+                <ul class="job-desc">
+                    <li>构建微岩石品牌闭环：从品牌定位到落地施工</li>
+                    <li>主导海外业务洽谈，打通东南亚代理渠道</li>
+                    <li>利用 AI 技术革新传统施工队的管理与培训效率</li>
+                </ul>
+            </div>
+
+            <div class="timeline-item">
+                <div class="timeline-line"></div>
+                <div class="timeline-dot"></div>
+                <div class="role-title">产品经理 (10年)</div>
+                <div class="company-name">2012 - 2022 | 广州银行信用卡中心</div>
+                <ul class="job-desc">
+                    <li>负责信用卡核心产品的全生命周期管理</li>
+                    <li>在跨部门复杂项目中磨练出极强的结构化思维</li>
+                    <li>数据驱动决策，具备极高的数据敏感度</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>教育背景</h2>
+            <div class="timeline-item">
+                <div class="timeline-dot"></div>
+                <div class="role-title">中山大学南方学院</div>
+                <div class="company-name">计算机科学与技术 | 英语 CET-6</div>
+            </div>
+        </div>
+
+        <footer>
+            <div class="vision-en">VISION: BRAND EXPERT IN MICROROCK</div>
+            <p style="font-size: 12px; color: #666;">中国微岩石/新材料领域品牌构建专家</p>
+        </footer>
+    </div>
+
+    <script>
+        // 动态粒子背景逻辑：模拟“岩石微粒”与“AI连接”
+        const canvas = document.getElementById('canvas-bg');
+        const ctx = canvas.getContext('2d');
+
+        let width, height;
+        let particles = [];
+
+        // 调整粒子数量和连接距离
+        const particleCount = 60; 
+        const connectionDistance = 100;
+
+        function resize() {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+        }
+
+        class Particle {
+            constructor() {
+                this.x = Math.random() * width;
+                this.y = Math.random() * height;
+                this.vx = (Math.random() - 0.5) * 0.5;
+                this.vy = (Math.random() - 0.5) * 0.5;
+                this.size = Math.random() * 2;
+            }
+
+            update() {
+                this.x += this.vx;
+                this.y += this.vy;
+
+                if (this.x < 0 || this.x > width) this.vx *= -1;
+                if (this.y < 0 || this.y > height) this.vy *= -1;
+            }
+
+            draw() {
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fillStyle = 'rgba(212, 175, 55, 0.5)'; // 金色微粒
+                ctx.fill();
+            }
+        }
+
+        function init() {
+            particles = [];
+            for (let i = 0; i < particleCount; i++) {
+                particles.push(new Particle());
+            }
+        }
+
+        function animate() {
+            ctx.clearRect(0, 0, width, height);
+
+            for (let i = 0; i < particles.length; i++) {
+                particles[i].update();
+                particles[i].draw();
+
+                // 绘制连线
+                for (let j = i; j < particles.length; j++) {
+                    const dx = particles[i].x - particles[j].x;
+                    const dy = particles[i].y - particles[j].y;
+                    const dist = Math.sqrt(dx * dx + dy * dy);
+
+                    if (dist < connectionDistance) {
+                        ctx.beginPath();
+                        ctx.strokeStyle = `rgba(212, 175, 55, ${0.15 - dist/connectionDistance * 0.15})`;
+                        ctx.lineWidth = 0.5;
+                        ctx.moveTo(particles[i].x, particles[i].y);
+                        ctx.lineTo(particles[j].x, particles[j].y);
+                        ctx.stroke();
+                    }
+                }
+            }
+            requestAnimationFrame(animate);
+        }
+
+        window.addEventListener('resize', resize);
+        resize();
+        init();
+        animate();
+    </script>
+</body>
+</html>
